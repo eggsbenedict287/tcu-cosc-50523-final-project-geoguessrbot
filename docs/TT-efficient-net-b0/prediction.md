@@ -110,11 +110,15 @@ can make a right-hand-traffic country look like a left-hand-traffic one.
 
 ## After the runs (fill in later, do not edit above)
 
-| Run | Predicted val top-5 | Actual val top-5 | Right direction? | What surprised you / why were you wrong? |
-|---|---|---|---|---|
-| B1 | ~75% | | | |
-| B2 | B1 - 4 | | | |
-| B3 | B1 - 3 | | | |
-| B4 | B1 - 8 | | | |
-| B5 | B1 + 6 | | | |
-| B6 | B1 - 11 | | | |
+Actual val top-5 and the change from B1 (B1 = 87.5):
+
+| Run | Predicted | Actual        | Right direction?      |
+|-----|-----------|---------------|-----------------------|
+| B1  | ~75%      | 87.5%         | n/a (too low by 12.5) |
+| B2  | B1 - 4    | -6.4 (81.1%)  | Yes                   |
+| B3  | B1 - 3    | +2.7 (90.2%)  | No                    |
+| B4  | B1 - 8    | -19.6 (67.9%) | Yes (size far off)    |
+| B5  | B1 + 6    | -0.7 (86.8%)  | No (about a tie)      |
+| B6  | B1 - 11   | -0.8 (86.7%)  | Yes (size far off)    |
+
+I am surpised by the fact that all the runs had a higher accuracy than I thought. Our baseline model was bad with only 10 countries because it was just a linear model on raw pixels whereas out CNN learned the features. I did not think B3 (higher learning rate) would be the best. Lastly, I thought transfer learning with freezing the early layers would have a greater effect, but it barely changed it's outcome (only -0.7). When we did B4 (head only), we see a substantial drop in accuracy (-19.6).
