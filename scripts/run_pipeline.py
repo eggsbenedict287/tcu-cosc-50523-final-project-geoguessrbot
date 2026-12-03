@@ -55,7 +55,7 @@ from transfer.model import BACKBONES, FREEZE_MODES
 from transfer.pipeline import run_transfer_pipeline
 
 REPO_ROOT = SCRIPTS_DIR.parent
-DATA_DIR = REPO_ROOT / "data" / "raw" / "streetview-by-country"
+DATA_DIR = REPO_ROOT / "data" / "streetview-256" 
 RESULTS_DIR = REPO_ROOT / "results"
 WEIGHTS_DIR = REPO_ROOT / "weights"
 
