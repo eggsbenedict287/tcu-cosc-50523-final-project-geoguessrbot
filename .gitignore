@@ -22,3 +22,7 @@ __pycache__/
 # Model checkpoints (large; course says not to submit them). Keep them on Drive.
 weights/
 *.pt
+
+# wandb
+
+scripts/wandb/
