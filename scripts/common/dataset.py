@@ -2,10 +2,10 @@
 
 Two dataset variants live here so every pipeline imports from one place:
 
-``ImageDataset``      – returns flat uint8 pixel vectors for the baseline
+``FlatPixelDataset``  – returns flat uint8 pixel vectors for the baseline
                         logistic regression (no transforms, low overhead).
-``TransformDataset``  – returns ``(3, H, W)`` float tensors after applying a
-                        torchvision transform; used by CNN pipelines.
+``CNNDataset``        – returns ``(3, H, W)`` float tensors after applying a
+                        torchvision transform; used by all CNN pipelines.
 
 Images are always streamed from disk per batch so that large splits do not
 exhaust RAM.
@@ -19,7 +19,7 @@ from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 
 
-class ImageDataset(Dataset):
+class FlatPixelDataset(Dataset):
     """Streams images from disk as flat uint8 pixel vectors ``(size*size*3,)``.
 
     At 640×640 each image is 1.2 M features, far too large to preload a whole
@@ -46,7 +46,7 @@ class ImageDataset(Dataset):
             return torch.from_numpy(np.array(img, dtype=np.uint8).reshape(-1)), label
 
 
-def make_loader(
+def make_flat_loader(
     items: list[tuple[Path, int]],
     image_size: int,
     batch_size: int,
@@ -54,12 +54,12 @@ def make_loader(
     seed: int,
     shuffle: bool = False,
 ) -> DataLoader:
-    """Wrap *items* in an :class:`ImageDataset` and return a configured DataLoader.
+    """Wrap *items* in a :class:`FlatPixelDataset` and return a configured DataLoader.
 
     Args:
         items: ``(path, label)`` pairs as returned by
-            :func:`~scripts.common.preprocessing.split_per_country`.
-        image_size: Square side length passed to :class:`ImageDataset`.
+            :func:`~common.preprocessing.split_per_country`.
+        image_size: Square side length passed to :class:`FlatPixelDataset`.
         batch_size: Number of samples per batch.
         num_workers: DataLoader worker processes (Colab has 2 CPUs).
         seed: Used to seed the shuffle generator for reproducibility.
@@ -69,7 +69,7 @@ def make_loader(
         A ready-to-iterate :class:`torch.utils.data.DataLoader`.
     """
     return DataLoader(
-        ImageDataset(items, image_size),
+        FlatPixelDataset(items, image_size),
         batch_size=batch_size,
         shuffle=shuffle,
         num_workers=num_workers,
@@ -78,11 +78,11 @@ def make_loader(
     )
 
 
-class TransformDataset(Dataset):
+class CNNDataset(Dataset):
     """Loads images from disk and applies a torchvision transform.
 
     Returns proper ``(3, H, W)`` float tensors suitable for convolutional
-    layers, as opposed to the flat uint8 vectors of :class:`ImageDataset`.
+    layers, as opposed to the flat uint8 vectors of :class:`FlatPixelDataset`.
 
     Args:
         items:     List of ``(path, integer_label)`` tuples.
@@ -112,7 +112,7 @@ def make_cnn_loader(
     seed: int,
     shuffle: bool = False,
 ) -> DataLoader:
-    """Wrap *items* in a :class:`TransformDataset` and return a DataLoader.
+    """Wrap *items* in a :class:`CNNDataset` and return a DataLoader.
 
     Args:
         items:       ``(path, label)`` pairs from
@@ -127,7 +127,7 @@ def make_cnn_loader(
         A configured :class:`torch.utils.data.DataLoader`.
     """
     return DataLoader(
-        TransformDataset(items, transform),
+        CNNDataset(items, transform),
         batch_size=batch_size,
         shuffle=shuffle,
         num_workers=num_workers,

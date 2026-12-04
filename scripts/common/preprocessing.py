@@ -169,7 +169,7 @@ def channel_stats(
     return mean.cpu().tolist(), std.cpu().tolist()
 
 
-def feature_stats(
+def pixel_stats(
     loader: torch.utils.data.DataLoader,
     device: torch.device,
 ) -> tuple[torch.Tensor, torch.Tensor]:
