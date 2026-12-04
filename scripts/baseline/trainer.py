@@ -5,7 +5,7 @@ from torch.utils.data import DataLoader
 from baseline.model import LogisticRegression
 
 
-def run_epoch(
+def run_baseline_epoch(
     model: LogisticRegression,
     loader: DataLoader,
     mean: torch.Tensor,
@@ -48,19 +48,4 @@ def run_epoch(
     if training:
         return total_loss / len(loader.dataset), None, None
     return total_loss / len(loader.dataset), torch.cat(all_probs), torch.cat(all_labels)
-
-
-def topk_accuracy(probs: torch.Tensor, y: torch.Tensor, k: int) -> float:
-    """Fraction of samples where the true label appears in the top-*k* predictions.
-
-    Args:
-        probs: Per-class probability tensor of shape ``(N, num_classes)``.
-        y: Ground-truth integer labels of shape ``(N,)``.
-        k: Number of top predictions to consider; clamped to ``num_classes``.
-
-    Returns:
-        Scalar accuracy in ``[0, 1]``.
-    """
-    k = min(k, probs.shape[1])
-    return (probs.topk(k, dim=1).indices == y.unsqueeze(1)).any(dim=1).float().mean().item()
 
