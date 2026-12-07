@@ -1,0 +1,64 @@
+
+$ C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\.venv\Scripts\python.exe scripts/run_pipeline.py --model resnet18 --num-classes 111 --max-train-per-class 300 --image-size 160 --epochs 8 --batch-size 128 --patience 99 --lr 3e-4 --weight-decay 0.05 --dropout 0.3 --aug basic --freeze none --seed 42 --lr 1e-4 --workers 6 --run-name rn18_B2_lr1e-4 --notes B2: --lr 1e-4 --wandb --wandb-project geoguessr-sweeps-v2 --no-leakage-check
+Device: cuda | 111 countries: ['AD', 'AE', 'AL', 'AR', 'AS', 'AT', 'AU', 'AX', 'BD', 'BE', 'BG', 'BM', 'BO', 'BR', 'BT', 'BW', 'CA', 'CC', 'CL', 'CO', 'CW', 'CX', 'CZ', 'DE', 'DK', 'DO', 'EC', 'EE', 'ES', 'FI', 'FO', 'FR', 'GB', 'GH', 'GI', 'GL', 'GR', 'GT', 'GU', 'HK', 'HR', 'HU', 'ID', 'IE', 'IL', 'IM', 'IN', 'IS', 'IT', 'JE', 'JO', 'JP', 'KE', 'KG', 'KH', 'KR', 'KZ', 'LA', 'LB', 'LI', 'LK', 'LS', 'LT', 'LU', 'LV', 'MC', 'ME', 'MK', 'MN', 'MO', 'MP', 'MT', 'MX', 'MY', 'NA', 'NG', 'NL', 'NO', 'NP', 'NZ', 'OM', 'PA', 'PE', 'PH', 'PL', 'PR', 'PT', 'QA', 'RO', 'RS', 'RU', 'RW', 'SE', 'SG', 'SI', 'SK', 'SM', 'SN', 'ST', 'SZ', 'TH', 'TN', 'TR', 'TW', 'UA', 'UG', 'US', 'UY', 'VI', 'VN', 'ZA']
+  train: 32629 images
+  val  : 16090 images
+  test : 16090 images
+Run: rn18_B2_lr1e-4
+resnet18: 11.23M params, 11.23M trainable (freeze=none, pretrained=True)
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from C:\Users\Gamer\_netrc.
+wandb: Currently logged in as: estebanhernandez2317 (estebanhernandez2317-texas-christian-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.31.3
+wandb: Run data is saved locally in C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\wandb\run-20261204_145007-rn18_B2_lr1e-4
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run rn18_B2_lr1e-4
+wandb:  View project at https://forge.coreweave.com/wandb/estebanhernandez2317-texas-christian-university/geoguessr-sweeps-v2
+wandb:  View run at https://forge.coreweave.com/wandb/estebanhernandez2317-texas-christian-university/geoguessr-sweeps-v2/runs/rn18_B2_lr1e-4
+epoch   1/8 | train loss 4.4409 | val loss 3.2556 | val top-1 0.2759 | val top-3 0.4443 | val top-5 0.5352 | val F1 0.2338 | 162s
+epoch   2/8 | train loss 2.7424 | val loss 2.1855 | val top-1 0.4585 | val top-3 0.6566 | val top-5 0.7437 | val F1 0.4329 | 111s
+epoch   3/8 | train loss 1.9528 | val loss 1.8505 | val top-1 0.5188 | val top-3 0.7122 | val top-5 0.7922 | val F1 0.5072 | 111s
+epoch   4/8 | train loss 1.4988 | val loss 1.6560 | val top-1 0.5596 | val top-3 0.7492 | val top-5 0.8204 | val F1 0.5499 | 111s
+epoch   5/8 | train loss 1.1568 | val loss 1.5832 | val top-1 0.5776 | val top-3 0.7602 | val top-5 0.8313 | val F1 0.5699 | 111s
+epoch   6/8 | train loss 0.9095 | val loss 1.5501 | val top-1 0.5830 | val top-3 0.7679 | val top-5 0.8364 | val F1 0.5803 | 111s
+epoch   7/8 | train loss 0.7584 | val loss 1.5426 | val top-1 0.5864 | val top-3 0.7679 | val top-5 0.8367 | val F1 0.5832 | 111s
+epoch   8/8 | train loss 0.7049 | val loss 1.5412 | val top-1 0.5871 | val top-3 0.7689 | val top-5 0.8394 | val F1 0.5843 | 111s
+
+VAL  (16090 images) | top-1 0.5871 | top-3 0.7689 | top-5 0.8394 | top-10 0.9174 | macro F1 0.5843 | chance 0.0090
+TEST (16090 images) | top-1 0.5871 | top-3 0.7708 | top-5 0.8398 | top-10 0.9130 | macro F1 0.5859
+Saved results to C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\results\resnet18\rn18_B2_lr1e-4.json
+Saved weights to C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\weights\resnet18\rn18_B2_lr1e-4\checkpoint.pt
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: 
+wandb: Run history:
+wandb:           lr ██▇▆▄▂▁▁
+wandb:      seconds █▁▁▁▁▁▁▁
+wandb:   train_loss █▅▃▂▂▁▁▁
+wandb:     val_loss █▄▂▁▁▁▁▁
+wandb: val_macro_f1 ▁▅▆▇████
+wandb:     val_top1 ▁▅▆▇████
+wandb:    val_top10 ▁▆▇█████
+wandb:     val_top3 ▁▆▇█████
+wandb:     val_top5 ▁▆▇█████
+wandb: 
+wandb: Run summary:
+wandb:          best_epoch 8
+wandb:     final/test_loss 1.53785
+wandb: final/test_macro_f1 0.58587
+wandb:     final/test_top1 0.58707
+wandb:    final/test_top10 0.91299
+wandb:     final/test_top3 0.77079
+wandb:     final/test_top5 0.83978
+wandb:      final/val_loss 1.54124
+wandb:  final/val_macro_f1 0.58426
+wandb:      final/val_top1 0.58707
+wandb:                 +12 ...
+wandb: 
+wandb:  View run rn18_B2_lr1e-4 at: https://forge.coreweave.com/wandb/estebanhernandez2317-texas-christian-university/geoguessr-sweeps-v2/runs/rn18_B2_lr1e-4
+wandb:  View project at: https://forge.coreweave.com/wandb/estebanhernandez2317-texas-christian-university/geoguessr-sweeps-v2
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: .\wandb\run-20261204_145007-rn18_B2_lr1e-4\logs
+shutdown can only be called once
+
+$ C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\.venv\Scripts\python.exe scripts/analyze_results.py --results C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\results\resnet18\rn18_B2_lr1e-4.json --out C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\results\resnet18\analysis\rn18_B2_lr1e-4 --no-predictions-check
+Wrote C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\results\resnet18\analysis\rn18_B2_lr1e-4\analysis.md and 5 figures in C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\results\resnet18\analysis\rn18_B2_lr1e-4\figures
