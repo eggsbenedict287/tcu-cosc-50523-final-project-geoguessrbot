@@ -1,0 +1,10 @@
+question,run,change,test_top1_pct,test_top5_pct,test_macro_f1
+baseline,B1,default (lr 3e-4),63.62,87.55,0.6358
+learning rate,B2,lr 1e-4,55.26,82.04,0.5434
+learning rate,B3,lr 1e-3,64.86,88.36,0.6476
+learning rate,B8b,lr 3e-3,66.00,88.55,0.6637
+learning rate,B8a,lr 2e-3 (winner),66.26,89.19,0.6675
+freezing,B4,head only (freeze all),42.27,69.22,0.4059
+freezing,B5,partial freeze,62.26,86.89,0.6228
+augmentation,B6,strong augmentation,64.61,88.07,0.6431
+pretraining,B7,from scratch (no ImageNet),31.53,60.14,0.2837
