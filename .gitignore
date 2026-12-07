@@ -26,3 +26,4 @@ weights/
 # wandb
 
 scripts/wandb/
+wandb/

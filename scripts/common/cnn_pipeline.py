@@ -249,11 +249,12 @@ def run_cnn_pipeline(
         val_top1 = topk_accuracy(val_probs, val_y, 1)
         val_top3 = topk_accuracy(val_probs, val_y, 3)
         val_top5 = topk_accuracy(val_probs, val_y, 5)
+        val_top10 = topk_accuracy(val_probs, val_y, 10)
         val_macro_f1 = macro_f1_score(val_probs, val_y, num_classes)
         epoch_times.append(time.time() - start)
         history.append({"epoch": epoch, "train_loss": train_loss, "val_loss": val_loss,
                         "val_top1": val_top1, "val_top3": val_top3, "val_top5": val_top5,
-                        "val_macro_f1": val_macro_f1,
+                        "val_top10": val_top10, "val_macro_f1": val_macro_f1,
                         "lr": optimizer.param_groups[0]["lr"], "seconds": epoch_times[-1]})
         print(f"epoch {epoch:3d}/{args.epochs} | train loss {train_loss:.4f} | val loss {val_loss:.4f}"
               f" | val top-1 {val_top1:.4f} | val top-3 {val_top3:.4f} | val top-5 {val_top5:.4f}"
@@ -337,11 +338,14 @@ def run_cnn_pipeline(
     _append_log_row(out_dir / "experiment_log.csv", row)
 
     if wandb_run:
+        # Final metrics are re-evaluated on the best epoch, so they go under their own "final/"
+        # keys; reusing the per-epoch names would overwrite the last charted value.
         summary = (
-            {f"val_top{k}": val[f"top{k}_acc"] for k in TOPK}
-            | {"val_macro_f1": val["macro_f1"]}
-            | {f"test_top{k}": test[f"top{k}_acc"] for k in TOPK}
-            | {"test_macro_f1": test["macro_f1"]}
+            {f"final/val_top{k}": val[f"top{k}_acc"] for k in TOPK}
+            | {"final/val_macro_f1": val["macro_f1"], "final/val_loss": val["loss"]}
+            | {f"final/test_top{k}": test[f"top{k}_acc"] for k in TOPK}
+            | {"final/test_macro_f1": test["macro_f1"], "final/test_loss": test["loss"]}
+            | {"best_epoch": best_epoch}
         )
         wandb_run.summary.update(summary)
         wandb_run.finish()
