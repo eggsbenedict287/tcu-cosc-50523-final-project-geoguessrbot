@@ -1,0 +1,496 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{placeins} % \FloatBarrier keeps each appendix's floats inside it
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref} % makes [1] clickable links to \bibitem entries without ugly colored boxes
+
+% ------------------------------------------------------------------
+% Placeholders for content that is still missing.
+% Every red item below must be filled in or removed before submission.
+% ------------------------------------------------------------------
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\resnet}[1]{\textcolor{red}{[ADD RESNET: #1]}}
+\newcommand{\mobilenet}[1]{\textcolor{red}{[ADD MOBILENET: #1]}}
+\newcommand{\Q}[1]{\textcolor{red}{[Q#1]}}
+% Figure placeholder: replace with \includegraphics[width=\linewidth]{file}
+\newcommand{\figplaceholder}[1]{%
+  \fbox{\parbox[c][3cm][c]{0.92\linewidth}{\centering\textcolor{red}{#1}}}}
+% black magic to make last 2 lines fit within 5 pages
+\setlength{\dbltextfloatsep}{6pt plus 1pt minus 2pt}
+\setlength{\textfloatsep}{6pt plus 1pt minus 2pt}
+
+\begin{document}
+
+\title{Where in the World? Country-Level Geolocation from Street-View Imagery}
+
+\author{
+\IEEEauthorblockN{Tanner Temple}
+\IEEEauthorblockA{\textit{College of Science \& Engineering}\\
+\textit{Texas Christian University}\\
+Fort Worth, TX, USA\\
+TANNER.TEMPLE@tcu.edu}
+\and
+\IEEEauthorblockN{Esteban Hernandez}
+\IEEEauthorblockA{\textit{College of Science \& Engineering} \\
+\textit{Texas Christian University}\\
+Fort Worth, United States \\
+E.HERNANDEZ1798@tcu.edu}
+\and
+\IEEEauthorblockN{Ethan Wong}
+\IEEEauthorblockA{\textit{College of Science \& Engineeringg} \\
+\textit{Texas Christian University}\\
+Fort Worth, United States \\
+E.W.WONG@tcu.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Many photographs carry no record of where they were taken. We studied how well different convolutional neural network architectures can identify the country of a single Google Street View image, choosing among 111 countries and territories. As well as what hyperparameters would be the most impactful to be tuned in order to get to our goal. Starting with a logistic regression warmup, and moving into exploring ResNet-18, EfficientNet-B0 and MobileNetV3-Large architectures. For a dataset of about 107,000 images from Kaggle, we did quick sweeps of 8 epochs and lower resolution at 160x160. Tuning one hyperparameter at a time: learning rate, layer freezing, data augmentation, or pretraining vs scratch. After getting the results from sweeps we would rerun the best configuration with higher settings: image resolution, image amount, and epochs. On a held-out test set, EfficientNet-B0 and ResNet-18 both reach 74.4 percent top-1 accuracy. EfficientNet-B0 reaches the highest top-5 accuracy, 92.8 percent, after 13 epochs of training, compared with 80 epochs for ResNet-18. MobileNetV3-Large reaches 65.1 percent top-1 accuracy. In every architecture, transfer learning is the most important factor, and fine tuning the whole network clearly beats training only a new classifier on frozen features. When the whole network is fine tuned, the learning rate is the setting with the largest effect. Most errors are between neighboring countries, and large European countries are the hardest to identify.
+\end{abstract}
+
+% ==================================================================
+\section{Introduction}
+% ==================================================================
+Country identification is a very useful problem applicable to intelligence gathering~\cite{afmc}, photo tagging for photos without location metadata. A real story where someone found a photo of their mother after they had passed away and was wondering where it was taken~\cite{afmc}. This is where GeoRainbolt comes in, known as one of the best GeoGuessr players~\cite{vice,rainbolt2026}, he has also helped many people locate locations of old photos, gatekept pizza shops, and locations in iconic media. He has displayed a very impressive knowledge of identifying a country just from a blur of color~\cite{vice,rainboltclips2024}. This was our main experience, but predicting coordinates would be a much more complex and computationally expensive problem to solve, so this project works at the country level.
+
+We treat the task as image classification: given one Google Street View image, the model predicts which of 111 countries and territories it was taken in. The task is difficult for two reasons. First, neighboring countries often share road markings, vegetation and architecture. Second, the number of images is uneven: most countries have about 1,000, while a few small territories have only about 200.
+
+We ask two research questions:
+\begin{itemize}
+\item \textbf{RQ1:} Which architecture performs best: ResNet-18, EfficientNet-B0 or MobileNetV3-Large?
+\item \textbf{RQ2:} Which single training change matters most: learning rate, strong data augmentation, freezing layers during transfer learning, or pretraining itself?
+\end{itemize}
+
+To answer them, we ran quick controlled sweeps for each architecture in which every run changes exactly one setting from a shared default. We then retrained the best configuration of each architecture on the full dataset at a higher resolution. Evaluating on test set with top-1,3,5 accuracy and macro-F1, with a class analysis as well.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{Dataset_REF.pdf}
+\caption{Example street-view images and their country labels.}
+\label{fig:examples}
+\end{figure}
+
+% ==================================================================
+\section{Related Work}
+% ==================================================================
+\textit{Image geolocation.} There are quite a few interesting papers proceeding our work which I will quickly mention. IM2GPS~\cite{hays},~\cite{vo2017}, PlaNet~\cite{planet}, hierarchical scene geolocation~\cite{muller}, zero-shot ~\cite{streetclip}, PIGEON~\cite{pigeon}, and OpenStreetView-5M~\cite{osv5m} take various approaches to solving the issue. These systems rely on large models and large compute budgets. Since we are restrained on compute we will take a similar route although for further in-depth work this research would be helpful.
+
+\textit{Architectures and transfer learning.} We compare three convolutional architectures: ResNet~\cite{resnet}, which adds skip connections so that deep networks are easier to train; MobileNetV3~\cite{mobilenetv3}, which is designed for fast inference on mobile devices; and EfficientNet~\cite{efficientnet}, which builds on mobile inverted bottleneck blocks with squeeze-and-excitation. Using weights pretrained on ImageNet~\cite{imagenet}, Yosinski et al.~\cite{yosinski} showed that the early layers of a pretrained network learn general features that transfer well between tasks, while later layers become specific to the original task. This motivates two of our experiments: freezing only the early layers, and comparing pretrained weights with random initialization.
+
+% ==================================================================
+\section{Dataset and Preprocessing}
+% ==================================================================
+\textit{Data.} We use the Streetview by Country dataset from Kaggle~\cite{kaggle}, which contains $640\times640$ Google Street View images organized into one folder per country. We use all 111 countries and territories, 107,269 images in total. Most countries have about 1,000 images, while a few small territories (Bermuda, the Cocos Islands, Monaco and Gibraltar) have only 110 to 237.
+
+\textit{Splits.} We split each country's images 70/15/15 into training, validation and test sets within each country. This gives 75,089 training, 16,090 validation and 16,090 test images. The split uses a fixed seed (42). We use the same leakage check as the midterm checkpoint a hash check confirmed that no image file appears in more than one split.
+
+\textit{Preprocessing.} To save compute, we resized every image once from $640\times640$ to $256\times256$ with PIL before, and later downscaled further on the fly.
+
+\textit{Augmentation.} We compare two augmentation settings, libray flags set as part of pytorched during training:
+\begin{itemize}
+\item \textbf{Basic:} all 4 small random color changes (brightness, contrast and saturation each by up to $\pm30\%$, hue by up to $\pm5\%$).
+\item \textbf{Strong:} Inspired by single-operation augmentation policies such as TrivialAugment~\cite{trivialaugment}, it applies one operation, chosen at random from 14 and at a random strength, to each image. The operations are none, horizontal and vertical shear (up to $\pm16.7\%$), horizontal and vertical translation (up to about $\pm45\%$), rotation (up to $\pm135^\circ$), brightness, color, contrast and sharpness changes (up to $\pm90\%$), posterize, solarize, autocontrast and equalize. Posterize drops value range from 256 to 16 values. Solarize inverts pixels if \textgreater random 0-255 threshhold: 255-pix val. Auto contrast stretches max min values to 255, and 0. Equalize redistributes pixel values in correspondence to percentile from a histogram.
+\end{itemize}
+
+% ==================================================================
+\section{Methodology}
+% ==================================================================
+\subsection{Baseline: Logistic Regression}
+We began with logistic regression because it is the simplest classifier and we had just covered it in class. For this first experiment we used two countries, France and Japan as they would be more distinct from each other.
+\begin{itemize}
+\item \textit{Input:} each full $640\times640$ RGB image, flattened into 1,228,800 values and standardized with the training-set mean and standard deviation.
+\item \textit{Model:} a single linear layer followed by a sigmoid.
+\item \textit{Training:} binary cross-entropy loss and Adam with a constant learning rate of $10^{-3}$ and L2 weight decay of $10^{-4}$. Batch size 64, up to 50 epochs, with early stopping after 5 epochs without improvement in validation loss. Training stopped at epoch 8, and the best weights came from epoch 3.
+\end{itemize}
+The model reached 73.0\% test accuracy and a macro-F1 of 0.730, against 50\% for chance. Good start to get us excited, however this would not be able to handle 111 classes, thus we go to CNNs.
+
+\subsection{Pretrained Architectures}
+
+We compare three ImageNet-pretrained networks, summarized in Table~\ref{tab:arch}. In each one, we replace the classifier with a dropout layer (probability 0.3) followed by a linear layer with 111 outputs. Due to compute restraints we decided to do 8-9 sweep runs per architecture, training on at most 300 images per country (32,629 images in total). The validation and test sets always use all of their held out allocated images.
+
+\begin{table}[t]
+\caption{Architectures Compared}
+\label{tab:arch}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt} % slightly tighter horizontal cell padding
+\renewcommand{\arraystretch}{0.88} % reduces row height (default is 1.0)
+\begin{tabular}{@{} >{\raggedright}p{1.85cm} l >{\raggedright}p{2.25cm} >{\raggedright\arraybackslash}p{2.65cm} @{}}
+\toprule
+Model & Params & Main Piece & Why We Chose It \\
+\midrule
+ResNet-18~\cite{resnet} & 11.2M & Skip connections & Beats plain CNN; 18 layers fit compute limits. \\
+EfficientNet-B0~\cite{efficientnet} & 4.15M & MBConv + SE & High accuracy per compute; beats MobileNet. \\
+MobileNetV3-Large~\cite{mobilenetv3,torchvision_mnv3,torchvision_mnv3_src} & 4.3M & Inverted residual, SE, h-swish & Covered in class; low compute cost. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{ResNet-18.} Using the ResNet-18 architecture, pretty simple with the main feature being skip connections as we learned (Fig.~\ref{fig:arch-resnet}).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{resnet18_diagram.pdf}
+\caption{ResNet-18~\cite{resnet} as implemented in this project, with the dropout and 111-class classifier head. The dashed blue line marks the partial-freeze cutoff.}
+\label{fig:arch-resnet}
+\end{figure}
+
+\textit{EfficientNet-B0} (Fig.~\ref{fig:arch-efficientnet})\textit{.} Its layers follow a repeated pattern of convolution, batch normalization and SiLU activation, and through the network the feature maps shrink while the number of channels grows. The main building block is the mobile inverted bottleneck (MBConv). It first expands the channels with a $1\times1$ convolution, then applies a depthwise convolution, then projects back down; one block, for example, goes from 16 to 96 to 96 to 24 channels. A skip connection is added only when a block's input and output shapes match, which happens in 9 blocks. Inside each block, squeeze-and-excitation learns a weight between 0 and 1 for every channel and rescales the channel by it, so the block can emphasize the channels that matter for the image. After the last block come global average pooling, dropout, the linear classifier and a softmax. We use the base B0 network without the scaling coefficients that produce the larger EfficientNet variants.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{EfficientNetArchitecture.pdf}
+\caption{EfficientNet-B0~\cite{efficientnet} architecture as used in this project.}
+\label{fig:arch-efficientnet}
+\end{figure}
+
+\textit{MobileNetV3-Large} (Fig.~\ref{fig:arch-mobilenet})\textit{.} Built from torchvision's MobileNetV3-Large implementation~\cite{mobilenetv3,torchvision_mnv3,torchvision_mnv3_src}, it is also built from inverted residual blocks, though some blocks have no skip connection. Many blocks use squeeze-and-excitation to weight channels by importance; for an image of grass, for example, the green channel may matter most. The block works in three steps:
+\begin{enumerate}
+\item \textit{Squeeze:} global average pooling compresses each $H\times W\times C$ feature map to $1\times1\times C$.
+\item \textit{Excite:} the vector is shrunk to $C/4$ and expanded back to $C$, and a hard-sigmoid produces a weight between 0 and 1 for each channel.
+\item \textit{Scale:} each channel of the original feature map is multiplied by its weight.
+\end{enumerate}
+Fig.~\ref{fig:se} illustrates these three steps.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{Squeeze+Excite.pdf}
+\caption{Squeeze-and-excitation block: squeeze, excite and scale.}
+\label{fig:se}
+\end{figure}
+
+The network uses the h-swish activation, which is cheaper to compute, in its deeper layers and squeeze-and-excitation blocks (Fig.~\ref{fig:swish}). For the 111-class head, we kept torchvision's hidden layer (Linear $960\rightarrow1280$ with h-swish) and replaced only the output: dropout (0.3) followed by a linear layer with 111 outputs (Fig.~\ref{fig:arch-mobilenet}).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{MobileNetArchitecture.pdf}
+\caption{MobileNetV3-Large~\cite{mobilenetv3,torchvision_mnv3} architecture as used in this project.}
+\label{fig:arch-mobilenet}
+\end{figure}
+
+\subsection{Shared Training Recipe}
+To compare architectures fairly, every run uses the same training settings:
+\begin{itemize}
+\item cross-entropy loss, AdamW optimizer~\cite{adamw}, weight decay 0.05;
+\item batch size 128, dropout 0.3, random seed 42;
+\item a one-cycle learning-rate schedule~\cite{onecycle,martino} that warms up over the first 15\% of training and then decays along a cosine curve (the LR selected is the peak value);
+\item saved checkpoint of epoch with the lowest validation loss.
+\end{itemize}
+We test three freezing modes:
+\begin{itemize}
+\item \textit{None:} all layers are trained.
+\item \textit{Partial:} the early layers are frozen; the dashed blue lines in Figs.~\ref{fig:arch-resnet}--\ref{fig:arch-mobilenet} mark where freezing stops.
+\item \textit{All:} All filter operations
+\end{itemize}
+
+% ==================================================================
+\section{Experiments, Results, and Evaluation}
+% ==================================================================
+\subsection{Experimental Protocol}
+Training every configuration on the full dataset was not possible on our Colab budget, so we ran our experiments in two stages.
+
+\textit{Stage 1, sweep.} For each architecture, we ran a set of runs that each change exactly one setting from a shared default: peak learning rate $3\times10^{-4}$, basic augmentation, all layers trained. The 8 run changes can be seen in Table II on next page. Each sweep run used images of $160\times160$ pixels for 8 epochs.
+
+\textit{Stage 2, final run.} We selected our best performing parameters and retrained with following changes:
+\begin{itemize}
+\item all 75,089 training images instead of 300 per country;
+\item $224\times224$ input instead of $160\times160$;
+\item a longer schedule: 15 epochs for EfficientNet-B0, 80 for ResNet-18;
+\item early stopping after 4 epochs using validation loss.
+\end{itemize}
+
+\textit{Test set.} It was evaluated at the end of every run but never used to choose a configuration or a checkpoint.
+
+\textit{Hardware.} Runs were trained on Google Colab NVIDIA T4 and L4 GPUs and on a local NVIDIA RTX 2070.
+
+\subsection{Evaluation Metrics}
+We report a few metrics:
+\begin{itemize}
+\item \textit{Top-1 accuracy:} Accuracy where Country was top guess.
+\item \textit{Top-5 accuracy:} Accuracy where Country was in top 5.
+\item \textit{Macro-F1:} the average of the class F1 scores, so every country counts equally~\cite{f1score}.
+\end{itemize}
+Macro-F1 is computed as
+\begin{equation}
+\mathrm{F1}_{\mathrm{macro}} = \frac{1}{C}\sum_{c=1}^{C} \frac{2\,P_c R_c}{P_c + R_c}, \qquad C = 111,
+\end{equation}
+and basically pits precision and recall against each other via a harmonic mean to penalize imbalance~\cite{f1score}.
+
+\subsection{Sweep Results}
+Table~\ref{tab:sweep} gives the sweep results for all three architectures supporting our findings below.
+
+\begin{table*}[!t]
+\caption{Sweep Results on the Test Set (Top-1\,\% / Top-5\,\% / Macro-F1), $160\times160$ Input, 300 Images per Country, 8 Epochs. Bold Marks the Run Selected for Each Architecture.}
+\label{tab:sweep}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.85}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Change from default & ResNet-18 & EfficientNet-B0 & MobileNetV3-Large \\
+\midrule
+Default (lr $3\times10^{-4}$) & 61.9 / 85.5 / 0.623 & 63.6 / 87.6 / 0.636 & 62.7 / 86.9 / 0.629 \\
+lr $10^{-4}$ & 58.7 / 83.9 / 0.584 & 55.3 / 82.0 / 0.543 & 57.1 / 83.1 / 0.566 \\
+lr $10^{-3}$ & 62.0 / 86.0 / 0.624 & 64.9 / 88.4 / 0.648 & 62.2 / 86.5 / 0.626 \\
+lr $2\times10^{-3}$ & not run  & \textbf{66.3 / 89.2 / 0.664} & 64.4 / 88.0 / 0.648 \\
+lr $3\times10^{-3}$ & 59.1 / 84.2 / 0.595 & 66.0 / 88.6 / 0.664 & not run \\
+Partial freeze & 59.2 / 83.6 / 0.595 & 62.3 / 86.9 / 0.623 & 61.7 / 86.1 / 0.619 \\
+Classifier only (lr $10^{-3}$) & 46.1 / 74.5 / 0.442 & 42.3 / 69.2 / 0.406 & 47.3 / 75.0 / 0.467 \\
+Strong augmentation & \textbf{64.0 / 87.2 / 0.638} & 64.6 / 88.1 / 0.643 & \textbf{65.1 / 88.2 / 0.650} \\
+Random initialization & 33.5 / 60.8 / 0.316 & 31.5 / 60.1 / 0.284 & 34.5 / 64.3 / 0.320 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textit{Pretraining matters most.} Training from random weights lowered top-5 accuracy by 24.7 points for ResNet-18, 27.7 for EfficientNet-B0 and 22.6 for MobileNetV3-Large, the largest drop in every architecture. However we don't have the compute to train a meaningful model from scratch as it would need many more epochs.
+
+\textit{Fine-tuning the whole network beats freezing.} Training only the classifier lost 11.0, 18.9 and 11.9 points of top-5 accuracy for the 3 models in the order above, so frozen ImageNet features alone do not capture what separates countries. Freezing only the early layers cost less: 1.9, 0.7 and 0.9 points. For EfficientNet-B0, the frozen early layers hold only about 0.31M of its 4.15M parameters, so freezing them changes little.
+
+\textit{Learning rate is the most influential of the settings we tuned while fine-tuning the whole network.} Across the learning rates tested, top-5 accuracy varied by 3.2 points for ResNet-18, 6.7 for EfficientNet-B0 and 4.9 for MobileNetV3-Large (Fig.~\ref{fig:lr}). That is more than augmentation or partial freezing changed it in any architecture. The best rate differed by architecture: EfficientNet-B0 improved steadily up to $2\times10^{-3}$, then leveled off; MobileNetV3-Large was best at $2\times10^{-3}$; and ResNet-18 peaked at $10^{-3}$ and lost accuracy at $3\times10^{-3}$. At $10^{-4}$, every architecture lost 2.7 to 5.4 points. With a one-cycle schedule and only 8 epochs, a low peak learning rate does not move the weights far enough from their pretrained values.
+
+\textit{Strong augmentation} gave the best single run for ResNet-18 and MobileNetV3-Large ($+1.7$ and $+1.2$ points of top-5), and a small gain of $+0.5$ for EfficientNet-B0. For EfficientNet-B0, it also lowered validation loss (1.240 vs.\ 1.318) and shrank the gap between validation and training loss from 0.77 to 0.18, meaning it reduced overfitting.
+
+Each configuration was run once with a single seed, so differences of about 0.5 points or less, such as EfficientNet-B0 at $2\times10^{-3}$ vs.\ $3\times10^{-3}$, cannot be separated from run-to-run noise.
+
+\subsection{Final Models}
+Table~\ref{tab:final} compares the final model of each architecture on the test set.
+
+\begin{table*}[t]
+\caption{Final Models on the Test Set (16,090 Images). Validation Top-1 Shown for Comparison.}
+\label{tab:final}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & Epochs run & Val & Test & Test & Test & Test \\
+Model & Configuration & (saved) & top-1 (\%) & top-1 (\%) & top-5 (\%) & top-10 (\%) & macro-F1 \\
+\midrule
+ResNet-18 & Strong aug, lr $3\times10^{-4}$ & 80 (78) & 73.9 & 74.4 & 92.1 & 96.2 & 0.747 \\
+EfficientNet-B0 & lr $2\times10^{-3}$, basic aug & 13 (9) & 74.5 & 74.4 & 92.8 & 96.9 & 0.746 \\
+MobileNetV3-Large & Strong aug, lr $3\times10^{-4}$ & 8 (8) & 65.4 & 65.1 & 88.2 & 94.5 & 0.650 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+We know EfficientNet-B0 will be better than MobileNetV3-Large since MobileNet sacrifices some accuracy for compute performance. EfficientNet-B0 and ResNet-18 reach the same test top-1 accuracy (74.4\%) and nearly the same macro-F1 (0.746 vs.\ 0.747). EfficientNet-B0 is ahead on top-5 (92.8\% vs.\ 92.1\%) and top-10 (96.9\% vs.\ 96.2\%). MobileNetV3-Large trails by about 9 points of top-1. EfficientNet-B0 reached its result after 13 epochs with 4.15M parameters, while ResNet-18 needed 80 epochs with about 11.2M parameters. Thus we are claiming that EfficientNet-B0 is our best model given our setup and constraints.
+
+
+\subsection{Error Analysis}
+Table~\ref{tab:continent} shows how often each model at least places an image on the correct continent.
+
+\begin{table}[t]
+\caption{Share of Test Images Predicted on the Correct Continent (\%)}
+\label{tab:continent}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Continent & ResNet-18 & EfficientNet-B0 & MobileNetV3-L \\
+\midrule
+North America & 87 & 85 & 79 \\
+South America & 82 & 82 & 69 \\
+Europe & 95 & 94 & 91 \\
+Africa & 95 & 95 & 90 \\
+Asia & 92 & 94 & 88 \\
+Oceania & 92 & 93 & 86 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All three models place most images on the right continent, and all find the Americas hardest at this level. MobileNetV3-Large sent 12\% of South American images to Asia. For EfficientNet-B0, 70\% of all mistakes stay within the true continent (2,883 of 4,118).
+
+At the country level, EfficientNet-B0's most confused pairs are neighbors, Lithuania-Latvia (57 errors), Spain-Portugal (41), India-Nepal (35), Canada-United States (32), and Austria-Slovenia (31).
+
+The hardest countries are large central and western European ones: Czechia (F1 0.28), Italy (0.30), France (0.30) and Slovakia (0.33). The easiest are visually distinctive territories: the U.S. Virgin Islands (0.98), Macao (0.97) and the Cocos Islands (0.97). MobileNetV3-Large shows the same pattern, with France its lowest-scoring country and S\~ao Tom\'e and Pr\'incipe its highest.
+
+The four smallest territories did not score poorly. EfficientNet-B0 reached 71--100\% recall on Bermuda, the Cocos Islands, Monaco and Gibraltar, although each has only 16 to 36 test images.
+
+% ==================================================================
+\section{Discussion, Limitations, and Conclusion}
+% ==================================================================
+\subsection{Answering the Research Questions}
+\textit{Q1, which architecture performs best.} EfficientNet-B0 and ResNet-18 finished level on test top-1 accuracy (74.4\%). EfficientNet-B0 was slightly ahead on top-5 accuracy and got there with far fewer epochs and parameters. However due to the cost of ResNet18, we select EfficientNet-B0 as our best model here.
+
+\textit{Q2, which single change matters most.} The ranking is the same in all three architectures:
+The hyperparameter that affected the results the most for us was the learning rate. Beside that choosing to do transfer learning and not from scratched hugely helped due to compute limitations.
+
+\subsection{Why These Results}
+\textit{Pretraining.} ImageNet weights give each network general visual features before it sees a single street-view image. Training from scratch on 300 images per country for 8 epochs is not enough to learn them.
+
+\textit{Freezing.} Before training, we expected the classifier-only runs to be worse because ImageNet features know little about the vegetation, road markings and signs that identify countries. The results confirmed this, and the gap was larger than we predicted.
+
+\textit{Learning rate.} We expected a higher learning rate to overwrite useful pretrained features and hurt accuracy. The opposite happened for EfficientNet-B0, which kept improving up to $2\times10^{-3}$. Even so, the high-learning-rate runs reached their lowest validation loss at epoch 5 or 6 and then began to overfit, so with 8 epochs and 300 images per country they were near their limit. ResNet-18 and MobileNetV3-Large preferred lower or similar rates ($10^{-3}$ and $2\times10^{-3}$). We could do further investigation, one hypothesis yet to be tested that is for long epoch runs a lower learning rate may be better to prevent overfitting. But with LR scheduling this also may not matter.
+
+\textit{Augmentation.} Strong augmentation helped every architecture slightly and was the best single change for ResNet-18 and MobileNetV3-Large. For EfficientNet-B0, its main effect was less overfitting rather than higher accuracy, and we never tested it together with a higher learning rate.
+
+\textit{Errors.} To our discovery countries close together with similar architecture, vegetation, environments were the most mixed up. Primarily in Europe, where as smaller (or island) countries performed well due to them being distinct.
+
+
+\subsection{Limitations}
+\begin{itemize}
+\item \textit{Limited compute} Limited compute was probably our largest constraint and shaped how we approached this project. We ran out of compute earlier on and was forced to painfully run on CPU.
+\item \textit{Short sweep.} Eight epochs due to compute may have messed with some of the hyperparameter optimization, pushing them to be optimized towards short runs.
+\item \textit{Untested combinations.} We tested strong augmentation only at the default learning rate.
+\item \textit{Unequal final runs.} The final runs used different numbers of epochs (13, 80 and 8), so the architecture comparison is not at an equal training budget. Each final run also changed data size, resolution and schedule at once, so we cannot separate their effects.
+\item \textit{Small test sets for small territories.} The smallest territories have only 16 to 36 test images, so their scores are noisy.
+\end{itemize}
+
+\subsection{Conclusion and Future Work}
+We warmed up with a logistic regression baseline but really compared between three compact ImageNet-pretrained CNNs for identifying the country of a street-view image among 111 classes. EfficientNet-B0 and ResNet-18 reached 74.4\% test top-1 accuracy, and EfficientNet-B0 reached 92.8\% top-5 accuracy with the smallest training cost. In every architecture, pretraining and fine-tuning the whole network mattered far more than any other setting, and the learning rate was the most important setting to tune. Most remaining errors are between neighboring countries.
+
+The most promising next steps are: combining strong augmentation with a higher learning rate; adding regularization, or choosing checkpoints by accuracy or macro-F1, because EfficientNet-B0 began to overfit after epoch 9; giving all three architectures the same final training budget; and training on images within each country to predict its region.
+
+% ==================================================================
+\newpage
+\begin{thebibliography}{00}
+\bibitem{afmc} P. Welsh, ``Using AI to improve intelligence gathering,'' \textit{Air Force Materiel Command}, May 18, 2020. Accessed: Dec. 8, 2026. [Online]. Available: \url{https://www.afmc.af.mil/News/Article-Display/Article/2190029/using-ai-to-improve-intelligence-gathering/}
+\bibitem{vice} M. Strachan, ``The guy who memorized Google Maps says you can too,'' \textit{Vice}, Sep. 9, 2022. Accessed: Dec. 8, 2026. [Online]. Available: \url{https://www.vice.com/en/article/geoguessr-rainbolt-interview/}
+\bibitem{rainbolt2026} RAINBOLT, ``i couldn't say no.,'' \textit{YouTube}, Jun. 5, 2026. Accessed: Dec. 8, 2026. [Video]. Available: \url{https://www.youtube.com/watch?v=pO6Hf3SdVcY}
+\bibitem{rainboltclips2024} rainbolt clips, ``rainbolt looking like a cheater for 8 mins straight,'' \textit{YouTube}, Nov. 30, 2024. Accessed: Dec. 8, 2026. [Video]. Available: \url{https://www.youtube.com/watch?v=QRqKPDJYyLE}
+\bibitem{hays} J. Hays and A. A. Efros, ``IM2GPS: Estimating geographic information from a single image,'' in \textit{Proc. IEEE CVPR}, 2008.
+\bibitem{vo2017} N. Vo, N. Jacobs, and J. Hays, ``Revisiting IM2GPS in the deep learning era,'' in \textit{Proc. IEEE Int. Conf. Comput. Vis. (ICCV)}, 2017, pp. 2621--2630.
+\bibitem{planet} T. Weyand, I. Kostrikov, and J. Philbin, ``PlaNet: Photo geolocation with convolutional neural networks,'' in \textit{Proc. ECCV}, 2016.
+\bibitem{muller} E. M\"uller-Budack, K. Pustu-Iren, and R. Ewerth, ``Geolocation estimation of photos using a hierarchical model and scene classification,'' in \textit{Proc. ECCV}, 2018.
+\bibitem{streetclip} L. Haas, S. Alberti, and M. Skreta, ``Learning generalized zero-shot learners for open-domain image geolocalization,'' arXiv:2302.00275, 2023.
+\bibitem{pigeon} L. Haas, M. Skreta, S. Alberti, and C. Finn, ``PIGEON: Predicting image geolocations,'' in \textit{Proc. IEEE/CVF CVPR}, 2024.
+\bibitem{osv5m} G. Astruc et al., ``OpenStreetView-5M: The many roads to global visual geolocation,'' in \textit{Proc. IEEE/CVF CVPR}, 2024.
+\bibitem{resnet} K. He, X. Zhang, S. Ren, and J. Sun, ``Deep residual learning for image recognition,'' in \textit{Proc. IEEE CVPR}, 2016, pp. 770--778.
+\bibitem{mobilenetv3} A. Howard et al., ``Searching for MobileNetV3,'' in \textit{Proc. IEEE/CVF ICCV}, 2019.
+\bibitem{efficientnet} M. Tan and Q. V. Le, ``EfficientNet: Rethinking model scaling for convolutional neural networks,'' in \textit{Proc. 36th Int. Conf. Mach. Learn. (ICML)}, Long Beach, CA, USA, 2019, pp. 6105--6114.
+\bibitem{imagenet} J. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, and L. Fei-Fei, ``ImageNet: A large-scale hierarchical image database,'' in \textit{Proc. IEEE CVPR}, 2009.
+\bibitem{yosinski} J. Yosinski, J. Clune, Y. Bengio, and H. Lipson, ``How transferable are features in deep neural networks?'' in \textit{Proc. NeurIPS}, 2014.
+\bibitem{kaggle} S. Shaw, ``Streetview by country,'' \textit{Kaggle}, Dec. 2025. Accessed: Dec. 8, 2026. [Online]. Available: \url{https://www.kaggle.com/datasets/sylshaw/streetview-by-country}
+\bibitem{trivialaugment} S. G. M\"uller and F. Hutter, ``TrivialAugment: Tuning-free yet state-of-the-art data augmentation,'' in \textit{Proc. IEEE/CVF ICCV}, 2021.
+\bibitem{torchvision_mnv3} PyTorch Contributors, ``mobilenet\_v3\_large,'' \textit{Torchvision Documentation}. Accessed: Dec. 8, 2026. [Online]. Available: \url{https://docs.pytorch.org/vision/main/models/generated/torchvision.models.mobilenet_v3_large.html}
+\bibitem{torchvision_mnv3_src} PyTorch Contributors, ``torchvision/models/mobilenetv3.py,'' \textit{GitHub}. Accessed: Dec. 8, 2026. [Online]. Available: \url{https://github.com/pytorch/vision/blob/main/torchvision/models/mobilenetv3.py}
+\bibitem{adamw} I. Loshchilov and F. Hutter, ``Decoupled weight decay regularization,'' in \textit{Proc. ICLR}, 2019.
+\bibitem{onecycle} L. N. Smith and N. Topin, ``Super-convergence: Very fast training of neural networks using large learning rates,'' in \textit{Proc. SPIE}, vol. 11006, 2019.
+\bibitem{martino} G. Martino, ``One cycle LR scheduler: A simple guide,'' \textit{Medium}. Accessed: Dec. 7, 2026. [Online]. Available: \url{https://medium.com/@g.martino8/one-cycle-lr-scheduler-a-simple-guide-c3aa9c4cbd9f}
+\bibitem{f1score} ``F1 score definition,'' \textit{Encord}. Accessed: Dec. 7, 2026. [Online]. Available: \url{https://encord.com/glossary/f1-score-definition/}
+\end{thebibliography}
+
+% ==================================================================
+\appendices
+% ==================================================================
+\FloatBarrier
+\section{Full Sweep Tables}
+\label{app:sweep}
+Tables~\ref{tab:sweep-resnet}--\ref{tab:sweep-mobilenet} give the complete per-run sweep results behind Table~\ref{tab:sweep}, ranked from best to worst. The highlighted row is the run selected for each architecture.
+
+\begin{table}[!htbp]
+\caption{ResNet-18 Sweep Results}
+\label{tab:sweep-resnet}
+\centering
+\includegraphics[width=\linewidth]{results_table_3.pdf}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{EfficientNet-B0 Sweep Results}
+\label{tab:sweep-efficientnet}
+\centering
+\includegraphics[width=\linewidth]{results_table_2.pdf}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{MobileNetV3-Large Sweep Results}
+\label{tab:sweep-mobilenet}
+\centering
+\includegraphics[width=\linewidth]{results_table_1.pdf}
+\end{table}
+
+\FloatBarrier
+\section{Additional Figures}
+\label{app:figs}
+These figures support Section~V-E:
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{01 ResNet-18 B6 - Confusion Matrix.pdf}
+\caption{ResNet-18 confusion matrix on the test set.}
+\label{fig:cm-resnet}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{02 EfficientNet-B0 - Confusion Matrix.pdf}
+\caption{EfficientNet-B0 confusion matrix on the test set.}
+\label{fig:cm-efficientnet}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{03 MobileNetV3-Large - Confusion Matrix.pdf}
+\caption{MobileNetV3-Large confusion matrix on the test set.}
+\label{fig:cm-mobilenet}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{06 ResNet-18 B6 - Loss and Accuracy.pdf}
+\caption{ResNet-18 training and validation loss and accuracy.}
+\label{fig:curves-resnet}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{05 EfficientNet-B0 - Loss and Accuracy.pdf}
+\caption{EfficientNet-B0 training and validation loss and accuracy.}
+\label{fig:curves-efficientnet}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{04 MobileNetV3-Large - Loss and Accuracy.pdf}
+\caption{MobileNetV3-Large training and validation loss and accuracy.}
+\label{fig:curves-mobilenet}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{07 ResNet-18 B6 - Per-Country F1.pdf}
+\caption{ResNet-18 per-country F1 on the test set.}
+\label{fig:f1-resnet}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{08 EfficientNet-B0 - Per-Country F1.pdf}
+\caption{EfficientNet-B0 per-country F1 on the test set.}
+\label{fig:f1-efficientnet}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{09 MobileNetV3-Large - Per-Country F1.pdf}
+\caption{MobileNetV3-Large per-country F1 on the test set.}
+\label{fig:f1-mobilenet}
+\end{figure}
+
+\FloatBarrier
+\section{Reproducing the Results}
+\label{app:repro}
+The code is at \url{https://github.com/eggsbenedict287/tcu-cosc-50523-final-project-geoguessrbot}. The README covers setup, dependencies, the dataset download and the commands.
+
+\FloatBarrier
+\section{Bonus Credit Evidence}
+\label{app:bonus}
+\textit{\ref{app:bonus}.1 Experiment tracking.} All runs were logged to Weights \& Biases in the \texttt{results} folder of the repository with their configurations, per-epoch metrics and final results.
+
+
+\textit{\ref{app:bonus}.2 Code repository.} All code is in the project repository; the link is in Appendix~\ref{app:repro}.
+
+\
+
+\FloatBarrier
+\end{document}
