@@ -1,0 +1,137 @@
+
+$ C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\.venv\Scripts\python.exe scripts/run_pipeline.py --model resnet18 --num-classes 111 --batch-size 128 --patience 99 --lr 3e-4 --weight-decay 0.05 --dropout 0.3 --aug basic --freeze none --seed 42 --epochs 80 --max-train-per-class 600 --image-size 224 --lr 6e-3 --aug strong --workers 6 --run-name rn18_B10_lr6e-3-strongaug_e80_n600_px224 --notes B10: --lr 6e-3 --aug strong --wandb --wandb-project geoguessr-sweeps-v2
+Device: cuda | 111 countries: ['AD', 'AE', 'AL', 'AR', 'AS', 'AT', 'AU', 'AX', 'BD', 'BE', 'BG', 'BM', 'BO', 'BR', 'BT', 'BW', 'CA', 'CC', 'CL', 'CO', 'CW', 'CX', 'CZ', 'DE', 'DK', 'DO', 'EC', 'EE', 'ES', 'FI', 'FO', 'FR', 'GB', 'GH', 'GI', 'GL', 'GR', 'GT', 'GU', 'HK', 'HR', 'HU', 'ID', 'IE', 'IL', 'IM', 'IN', 'IS', 'IT', 'JE', 'JO', 'JP', 'KE', 'KG', 'KH', 'KR', 'KZ', 'LA', 'LB', 'LI', 'LK', 'LS', 'LT', 'LU', 'LV', 'MC', 'ME', 'MK', 'MN', 'MO', 'MP', 'MT', 'MX', 'MY', 'NA', 'NG', 'NL', 'NO', 'NP', 'NZ', 'OM', 'PA', 'PE', 'PH', 'PL', 'PR', 'PT', 'QA', 'RO', 'RS', 'RU', 'RW', 'SE', 'SG', 'SI', 'SK', 'SM', 'SN', 'ST', 'SZ', 'TH', 'TN', 'TR', 'TW', 'UA', 'UG', 'US', 'UY', 'VI', 'VN', 'ZA']
+  train: 64691 images
+  val  : 16090 images
+  test : 16090 images
+Leakage check | shared paths {'train/val': 0, 'train/test': 0, 'val/test': 0} | duplicate images across splits 0
+Run: rn18_B10_lr6e-3-strongaug_e80_n600_px224
+resnet18: 11.23M params, 11.23M trainable (freeze=none, pretrained=True)
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from C:\Users\Gamer\_netrc.
+wandb: Currently logged in as: estebanhernandez2317 (estebanhernandez2317-texas-christian-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: Tracking run with wandb version 0.31.3
+wandb: Run data is saved locally in C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\wandb\run-20261205_071059-rn18_B10_lr6e-3-strongaug_e80_n600_px224
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run rn18_B10_lr6e-3-strongaug_e80_n600_px224
+wandb:  View project at https://forge.coreweave.com/wandb/estebanhernandez2317-texas-christian-university/geoguessr-sweeps-v2
+wandb:  View run at https://forge.coreweave.com/wandb/estebanhernandez2317-texas-christian-university/geoguessr-sweeps-v2/runs/rn18_B10_lr6e-3-strongaug_e80_n600_px224
+epoch   1/80 | train loss 2.7873 | val loss 1.7869 | val top-1 0.5117 | val top-3 0.7157 | val top-5 0.7949 | val F1 0.4926 | 512s
+epoch   2/80 | train loss 1.9848 | val loss 1.6505 | val top-1 0.5424 | val top-3 0.7436 | val top-5 0.8225 | val F1 0.5293 | 456s
+epoch   3/80 | train loss 1.9029 | val loss 1.7991 | val top-1 0.5091 | val top-3 0.7131 | val top-5 0.7916 | val F1 0.5037 | 456s
+epoch   4/80 | train loss 1.9073 | val loss 1.7775 | val top-1 0.5200 | val top-3 0.7168 | val top-5 0.8005 | val F1 0.5082 | 456s
+epoch   5/80 | train loss 1.9262 | val loss 1.7763 | val top-1 0.5181 | val top-3 0.7290 | val top-5 0.8073 | val F1 0.4997 | 456s
+epoch   6/80 | train loss 1.9000 | val loss 1.6637 | val top-1 0.5390 | val top-3 0.7413 | val top-5 0.8190 | val F1 0.5296 | 456s
+epoch   7/80 | train loss 1.8615 | val loss 2.3832 | val top-1 0.4162 | val top-3 0.6370 | val top-5 0.7283 | val F1 0.4057 | 456s
+epoch   8/80 | train loss 1.8354 | val loss 1.8231 | val top-1 0.5042 | val top-3 0.7152 | val top-5 0.8024 | val F1 0.4957 | 457s
+epoch   9/80 | train loss 1.8025 | val loss 1.6795 | val top-1 0.5428 | val top-3 0.7344 | val top-5 0.8110 | val F1 0.5396 | 456s
+epoch  10/80 | train loss 1.7720 | val loss 1.7404 | val top-1 0.5382 | val top-3 0.7333 | val top-5 0.8118 | val F1 0.5196 | 456s
+epoch  11/80 | train loss 1.7470 | val loss 1.8846 | val top-1 0.5006 | val top-3 0.7079 | val top-5 0.7889 | val F1 0.4811 | 456s
+epoch  12/80 | train loss 1.7104 | val loss 1.7109 | val top-1 0.5344 | val top-3 0.7349 | val top-5 0.8131 | val F1 0.5330 | 456s
+epoch  13/80 | train loss 1.6593 | val loss 2.2555 | val top-1 0.4521 | val top-3 0.6479 | val top-5 0.7311 | val F1 0.4487 | 475s
+epoch  14/80 | train loss 1.6285 | val loss 1.7765 | val top-1 0.5308 | val top-3 0.7293 | val top-5 0.8037 | val F1 0.5170 | 457s
+epoch  15/80 | train loss 1.5940 | val loss 1.5483 | val top-1 0.5746 | val top-3 0.7632 | val top-5 0.8324 | val F1 0.5774 | 456s
+epoch  16/80 | train loss 1.5534 | val loss 1.5092 | val top-1 0.5889 | val top-3 0.7730 | val top-5 0.8406 | val F1 0.5811 | 458s
+epoch  17/80 | train loss 1.5236 | val loss 1.7178 | val top-1 0.5435 | val top-3 0.7416 | val top-5 0.8157 | val F1 0.5314 | 456s
+epoch  18/80 | train loss 1.4935 | val loss 1.6901 | val top-1 0.5498 | val top-3 0.7507 | val top-5 0.8251 | val F1 0.5421 | 456s
+epoch  19/80 | train loss 1.4619 | val loss 1.4620 | val top-1 0.5984 | val top-3 0.7858 | val top-5 0.8551 | val F1 0.5938 | 456s
+epoch  20/80 | train loss 1.4305 | val loss 1.6114 | val top-1 0.5659 | val top-3 0.7554 | val top-5 0.8293 | val F1 0.5643 | 461s
+epoch  21/80 | train loss 1.4011 | val loss 1.4758 | val top-1 0.6015 | val top-3 0.7907 | val top-5 0.8558 | val F1 0.6007 | 456s
+epoch  22/80 | train loss 1.3770 | val loss 1.5282 | val top-1 0.5880 | val top-3 0.7763 | val top-5 0.8475 | val F1 0.5843 | 456s
+epoch  23/80 | train loss 1.3465 | val loss 1.4303 | val top-1 0.6067 | val top-3 0.7940 | val top-5 0.8626 | val F1 0.6072 | 456s
+epoch  24/80 | train loss 1.3247 | val loss 1.5546 | val top-1 0.5910 | val top-3 0.7685 | val top-5 0.8372 | val F1 0.5886 | 460s
+epoch  25/80 | train loss 1.3011 | val loss 1.4981 | val top-1 0.5881 | val top-3 0.7789 | val top-5 0.8479 | val F1 0.5816 | 456s
+epoch  26/80 | train loss 1.2882 | val loss 1.3900 | val top-1 0.6198 | val top-3 0.8034 | val top-5 0.8684 | val F1 0.6230 | 461s
+epoch  27/80 | train loss 1.2530 | val loss 1.5164 | val top-1 0.6051 | val top-3 0.7813 | val top-5 0.8469 | val F1 0.6059 | 457s
+epoch  28/80 | train loss 1.2298 | val loss 1.5567 | val top-1 0.5912 | val top-3 0.7741 | val top-5 0.8428 | val F1 0.5915 | 456s
+epoch  29/80 | train loss 1.2102 | val loss 1.3862 | val top-1 0.6260 | val top-3 0.8087 | val top-5 0.8690 | val F1 0.6286 | 456s
+epoch  30/80 | train loss 1.1769 | val loss 1.5039 | val top-1 0.6046 | val top-3 0.7937 | val top-5 0.8574 | val F1 0.6017 | 456s
+epoch  31/80 | train loss 1.1607 | val loss 1.2946 | val top-1 0.6477 | val top-3 0.8216 | val top-5 0.8824 | val F1 0.6434 | 457s
+epoch  32/80 | train loss 1.1359 | val loss 1.6368 | val top-1 0.5892 | val top-3 0.7669 | val top-5 0.8328 | val F1 0.5966 | 456s
+epoch  33/80 | train loss 1.1112 | val loss 1.4668 | val top-1 0.6211 | val top-3 0.8035 | val top-5 0.8681 | val F1 0.6255 | 456s
+epoch  34/80 | train loss 1.0886 | val loss 1.4239 | val top-1 0.6293 | val top-3 0.8065 | val top-5 0.8710 | val F1 0.6251 | 456s
+epoch  35/80 | train loss 1.0639 | val loss 1.3580 | val top-1 0.6407 | val top-3 0.8164 | val top-5 0.8783 | val F1 0.6391 | 456s
+epoch  36/80 | train loss 1.0347 | val loss 1.4125 | val top-1 0.6309 | val top-3 0.8115 | val top-5 0.8735 | val F1 0.6359 | 456s
+epoch  37/80 | train loss 1.0176 | val loss 1.4072 | val top-1 0.6328 | val top-3 0.8032 | val top-5 0.8643 | val F1 0.6339 | 456s
+epoch  38/80 | train loss 0.9907 | val loss 1.4832 | val top-1 0.6183 | val top-3 0.8017 | val top-5 0.8625 | val F1 0.6178 | 456s
+epoch  39/80 | train loss 0.9599 | val loss 1.4205 | val top-1 0.6390 | val top-3 0.8129 | val top-5 0.8736 | val F1 0.6450 | 457s
+epoch  40/80 | train loss 0.9397 | val loss 1.4512 | val top-1 0.6335 | val top-3 0.8075 | val top-5 0.8700 | val F1 0.6309 | 456s
+epoch  41/80 | train loss 0.9102 | val loss 1.4413 | val top-1 0.6397 | val top-3 0.8173 | val top-5 0.8768 | val F1 0.6435 | 458s
+epoch  42/80 | train loss 0.8871 | val loss 1.4636 | val top-1 0.6365 | val top-3 0.8138 | val top-5 0.8727 | val F1 0.6360 | 459s
+epoch  43/80 | train loss 0.8453 | val loss 1.3457 | val top-1 0.6603 | val top-3 0.8306 | val top-5 0.8865 | val F1 0.6586 | 459s
+epoch  44/80 | train loss 0.8385 | val loss 1.4718 | val top-1 0.6362 | val top-3 0.8085 | val top-5 0.8704 | val F1 0.6378 | 459s
+epoch  45/80 | train loss 0.8053 | val loss 1.4351 | val top-1 0.6505 | val top-3 0.8206 | val top-5 0.8820 | val F1 0.6522 | 459s
+epoch  46/80 | train loss 0.7709 | val loss 1.4316 | val top-1 0.6548 | val top-3 0.8268 | val top-5 0.8834 | val F1 0.6598 | 470s
+epoch  47/80 | train loss 0.7466 | val loss 1.3980 | val top-1 0.6619 | val top-3 0.8292 | val top-5 0.8852 | val F1 0.6629 | 491s
+epoch  48/80 | train loss 0.7231 | val loss 1.4115 | val top-1 0.6602 | val top-3 0.8286 | val top-5 0.8878 | val F1 0.6658 | 466s
+epoch  49/80 | train loss 0.6935 | val loss 1.6046 | val top-1 0.6346 | val top-3 0.8060 | val top-5 0.8684 | val F1 0.6397 | 462s
+epoch  50/80 | train loss 0.6753 | val loss 1.4129 | val top-1 0.6733 | val top-3 0.8367 | val top-5 0.8902 | val F1 0.6766 | 461s
+epoch  51/80 | train loss 0.6452 | val loss 1.4834 | val top-1 0.6632 | val top-3 0.8297 | val top-5 0.8846 | val F1 0.6651 | 476s
+epoch  52/80 | train loss 0.6154 | val loss 1.4125 | val top-1 0.6735 | val top-3 0.8398 | val top-5 0.8943 | val F1 0.6758 | 487s
+epoch  53/80 | train loss 0.5924 | val loss 1.4033 | val top-1 0.6821 | val top-3 0.8407 | val top-5 0.8965 | val F1 0.6804 | 519s
+epoch  54/80 | train loss 0.5677 | val loss 1.4317 | val top-1 0.6756 | val top-3 0.8411 | val top-5 0.8966 | val F1 0.6769 | 510s
+epoch  55/80 | train loss 0.5419 | val loss 1.4604 | val top-1 0.6774 | val top-3 0.8408 | val top-5 0.8917 | val F1 0.6764 | 496s
+epoch  56/80 | train loss 0.5230 | val loss 1.4391 | val top-1 0.6819 | val top-3 0.8381 | val top-5 0.8961 | val F1 0.6850 | 476s
+epoch  57/80 | train loss 0.4871 | val loss 1.4649 | val top-1 0.6848 | val top-3 0.8451 | val top-5 0.8958 | val F1 0.6887 | 476s
+epoch  58/80 | train loss 0.4761 | val loss 1.4113 | val top-1 0.6881 | val top-3 0.8490 | val top-5 0.9016 | val F1 0.6930 | 473s
+epoch  59/80 | train loss 0.4447 | val loss 1.4323 | val top-1 0.6902 | val top-3 0.8464 | val top-5 0.8981 | val F1 0.6919 | 470s
+epoch  60/80 | train loss 0.4375 | val loss 1.4167 | val top-1 0.6925 | val top-3 0.8500 | val top-5 0.9021 | val F1 0.6974 | 463s
+epoch  61/80 | train loss 0.4050 | val loss 1.4365 | val top-1 0.6889 | val top-3 0.8459 | val top-5 0.8988 | val F1 0.6931 | 459s
+epoch  62/80 | train loss 0.3872 | val loss 1.3784 | val top-1 0.7012 | val top-3 0.8515 | val top-5 0.9035 | val F1 0.7047 | 457s
+epoch  63/80 | train loss 0.3687 | val loss 1.3924 | val top-1 0.7055 | val top-3 0.8597 | val top-5 0.9086 | val F1 0.7114 | 460s
+epoch  64/80 | train loss 0.3455 | val loss 1.3669 | val top-1 0.7127 | val top-3 0.8604 | val top-5 0.9089 | val F1 0.7138 | 459s
+epoch  65/80 | train loss 0.3302 | val loss 1.3768 | val top-1 0.7089 | val top-3 0.8601 | val top-5 0.9088 | val F1 0.7117 | 459s
+epoch  66/80 | train loss 0.3127 | val loss 1.3340 | val top-1 0.7177 | val top-3 0.8656 | val top-5 0.9135 | val F1 0.7204 | 459s
+epoch  67/80 | train loss 0.2960 | val loss 1.3162 | val top-1 0.7209 | val top-3 0.8662 | val top-5 0.9155 | val F1 0.7223 | 459s
+epoch  68/80 | train loss 0.2832 | val loss 1.3134 | val top-1 0.7244 | val top-3 0.8676 | val top-5 0.9151 | val F1 0.7270 | 459s
+epoch  69/80 | train loss 0.2729 | val loss 1.3086 | val top-1 0.7231 | val top-3 0.8675 | val top-5 0.9148 | val F1 0.7279 | 459s
+epoch  70/80 | train loss 0.2588 | val loss 1.3073 | val top-1 0.7313 | val top-3 0.8716 | val top-5 0.9187 | val F1 0.7352 | 459s
+epoch  71/80 | train loss 0.2441 | val loss 1.2929 | val top-1 0.7308 | val top-3 0.8718 | val top-5 0.9195 | val F1 0.7344 | 459s
+epoch  72/80 | train loss 0.2388 | val loss 1.2855 | val top-1 0.7305 | val top-3 0.8717 | val top-5 0.9197 | val F1 0.7323 | 459s
+epoch  73/80 | train loss 0.2329 | val loss 1.2793 | val top-1 0.7318 | val top-3 0.8745 | val top-5 0.9201 | val F1 0.7347 | 461s
+epoch  74/80 | train loss 0.2249 | val loss 1.2533 | val top-1 0.7350 | val top-3 0.8762 | val top-5 0.9216 | val F1 0.7374 | 456s
+epoch  75/80 | train loss 0.2202 | val loss 1.2563 | val top-1 0.7359 | val top-3 0.8764 | val top-5 0.9205 | val F1 0.7380 | 456s
+epoch  76/80 | train loss 0.2144 | val loss 1.2455 | val top-1 0.7377 | val top-3 0.8771 | val top-5 0.9207 | val F1 0.7404 | 456s
+epoch  77/80 | train loss 0.2156 | val loss 1.2459 | val top-1 0.7388 | val top-3 0.8781 | val top-5 0.9219 | val F1 0.7411 | 456s
+epoch  78/80 | train loss 0.2062 | val loss 1.2447 | val top-1 0.7392 | val top-3 0.8791 | val top-5 0.9214 | val F1 0.7417 | 457s
+epoch  79/80 | train loss 0.2111 | val loss 1.2508 | val top-1 0.7395 | val top-3 0.8786 | val top-5 0.9216 | val F1 0.7417 | 457s
+epoch  80/80 | train loss 0.2087 | val loss 1.2540 | val top-1 0.7402 | val top-3 0.8782 | val top-5 0.9219 | val F1 0.7415 | 456s
+
+VAL  (16090 images) | top-1 0.7392 | top-3 0.8791 | top-5 0.9214 | top-10 0.9659 | macro F1 0.7417 | chance 0.0090
+TEST (16090 images) | top-1 0.7436 | top-3 0.8830 | top-5 0.9214 | top-10 0.9622 | macro F1 0.7466
+Saved results to C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\results\resnet18\rn18_B10_lr6e-3-strongaug_e80_n600_px224.json
+Saved weights to C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\weights\resnet18\rn18_B10_lr6e-3-strongaug_e80_n600_px224\checkpoint.pt
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: 
+wandb: Run history:
+wandb:           lr ▁▂▅▆▇███████▇▇▇▆▆▆▅▅▅▅▅▄▄▄▄▃▃▃▂▂▂▂▁▁▁▁▁▁
+wandb:      seconds ▇▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▁▁▁▁▁▁▁▃▂▄█▅▃▃▃▁▁▁▁▁▁▁▁▁
+wandb:   train_loss █▆▆▆▅▅▅▅▄▄▄▄▄▄▄▄▃▃▃▃▃▃▃▃▃▂▂▂▂▂▁▁▁▁▁▁▁▁▁▁
+wandb:     val_loss ▇▇▇▇▆▆█▇▄▆▄▄▄▃▄▂▅▃▃▃▃▃▃▃▃▃▅▃▃▃▃▃▃▂▂▁▁▁▁▁
+wandb: val_macro_f1 ▃▂▂▂▃▃▁▃▄▃▅▄▄▅▆▅▅▅▅▆▅▆▆▆▆▆▆▆▆▆▇▇▇▇▇█████
+wandb:     val_top1 ▃▃▄▁▃▃▄▄▄▄▅▅▅▅▅▅▆▆▅▅▆▆▅▆▆▆▆▇▆▇▇▇▇▇▇█████
+wandb:    val_top10 ▄▄▄▄▃▁▅▅▆▆▆▇▆▆▆▆▇▇▆▇▇▇▇▇▇▇▇▇████████████
+wandb:     val_top3 ▃▃▃▁▃▄▄▅▅▄▆▅▅▆▅▆▆▆▆▆▆▇▆▇▇▇▇▇▇▇▇▇▇▇██████
+wandb:     val_top5 ▃▄▄▄▁▄▄▃▄▁▅▅▄▅▆▆▅▅▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇██████
+wandb: 
+wandb: Run summary:
+wandb:          best_epoch 78
+wandb:     final/test_loss 1.20128
+wandb: final/test_macro_f1 0.74665
+wandb:     final/test_top1 0.74357
+wandb:    final/test_top10 0.96221
+wandb:     final/test_top3 0.88303
+wandb:     final/test_top5 0.92144
+wandb:      final/val_loss 1.24474
+wandb:  final/val_macro_f1 0.74175
+wandb:      final/val_top1 0.73922
+wandb:                 +12 ...
+wandb: 
+wandb:  View run rn18_B10_lr6e-3-strongaug_e80_n600_px224 at: https://forge.coreweave.com/wandb/estebanhernandez2317-texas-christian-university/geoguessr-sweeps-v2/runs/rn18_B10_lr6e-3-strongaug_e80_n600_px224
+wandb:  View project at: https://forge.coreweave.com/wandb/estebanhernandez2317-texas-christian-university/geoguessr-sweeps-v2
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: .\wandb\run-20261205_071059-rn18_B10_lr6e-3-strongaug_e80_n600_px224\logs
+shutdown can only be called once
+
+$ C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\.venv\Scripts\python.exe scripts/analyze_results.py --results C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\results\resnet18\rn18_B10_lr6e-3-strongaug_e80_n600_px224.json --out C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\results\resnet18\analysis\rn18_B10_lr6e-3-strongaug_e80_n600_px224 --no-predictions-check
+Wrote C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\results\resnet18\analysis\rn18_B10_lr6e-3-strongaug_e80_n600_px224\analysis.md and 5 figures in C:\Users\Gamer\Code\tcu-cosc-50523-final-project-geoguessrbot\results\resnet18\analysis\rn18_B10_lr6e-3-strongaug_e80_n600_px224\figures

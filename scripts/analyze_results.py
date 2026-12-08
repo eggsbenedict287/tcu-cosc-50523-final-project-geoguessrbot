@@ -238,7 +238,8 @@ def predictions_check(cm, countries, per_class, unordered) -> str:
     return "\n".join(out)
 
 
-def build_report(res: dict, split: str, order: list[int] | None) -> str:
+def build_report(res: dict, split: str, order: list[int] | None,
+                 check_predictions: bool = True) -> str:
     r = res[split]
     countries = res["countries"]
     cm = np.array(r["confusion_matrix"])
@@ -293,7 +294,9 @@ def build_report(res: dict, split: str, order: list[int] | None) -> str:
           "Share of images predicted on the correct continent:", "",
           md_table(["Continent", "Test images", "Correct continent"], cont_acc)]
 
-    L += ["", "## Check against the written predictions", "", predictions_check(cm, countries, per_class, unordered)]
+    if check_predictions:
+        L += ["", "## Check against the written predictions", "",
+              predictions_check(cm, countries, per_class, unordered)]
 
     L += ["", "## Figures", ""] + [f"![{n}](figures/{f})" for n, f in [
         ("training curves", "training_curves.png"), ("top-k accuracy", "topk_curve.png"),
@@ -309,9 +312,12 @@ def main() -> None:
     ap.add_argument("--out", required=True, help="output directory (figures/ and analysis.md go here)")
     ap.add_argument("--split", default="test", choices=["val", "test"],
                     help="which split to analyse (default: test; falls back to val if test is missing)")
+    ap.add_argument("--no-predictions-check", dest="check_predictions", action="store_false",
+                    help="omit the 'Check against the written predictions' section (its expected "
+                         "pairs/countries are hard-coded from docs/TT-efficient-net-b0/prediction.md)")
     args = ap.parse_args()
 
-    res = json.loads(Path(args.results).read_text())
+    res = json.loads(Path(args.results).read_text(encoding="utf-8"))
     split = args.split if res.get(args.split) else "val"
     if split != args.split:
         print(f"'{args.split}' not in the results file, using '{split}'.")
@@ -327,7 +333,9 @@ def main() -> None:
     plot_continent(cm, res["countries"], fig_dir / "continent_confusion.png")
     plot_per_class_f1(res[split]["per_class"], fig_dir / "per_class_f1.png")
 
-    (out / "analysis.md").write_text(build_report(res, split, order))
+    # utf-8 explicitly: the report contains ↔ and →, which Windows' default encoding cannot write.
+    (out / "analysis.md").write_text(build_report(res, split, order, args.check_predictions),
+                                     encoding="utf-8")
     print(f"Wrote {out / 'analysis.md'} and 5 figures in {fig_dir}")
 
 

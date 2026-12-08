@@ -43,7 +43,7 @@ from mobilenet_v3_large.model import MobileNetV3Large
 from resnet18.model import ResNet18
 
 REPO_ROOT = SCRIPTS_DIR.parent
-DATA_DIR = REPO_ROOT / "data" / "raw" / "streetview-by-country"
+DATA_DIR = REPO_ROOT / "data" / "streetview-256" 
 RESULTS_DIR = REPO_ROOT / "results"
 WEIGHTS_DIR = REPO_ROOT / "weights"
 

@@ -1,7 +1,6 @@
 # Dataset (~7.9 GB) — download with scripts/download_data.py
-data/raw/*
+data/*
 !data/.gitkeep
-data/processed/
 
 # Kaggle credentials
 kaggle.json
@@ -23,3 +22,8 @@ __pycache__/
 # Model checkpoints (large; course says not to submit them). Keep them on Drive.
 weights/
 *.pt
+
+# wandb
+
+scripts/wandb/
+wandb/
