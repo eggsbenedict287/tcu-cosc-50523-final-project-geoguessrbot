@@ -69,6 +69,7 @@ The project can be run in **Google Colab**, so nothing needs to be installed loc
 - A Google account (for Colab and Google Drive). The notebook mounts your Drive to cache the zipped dataset, so make sure you have enough free space for it (about `8GB`).
 - A [Kaggle](https://www.kaggle.com/) account and API token. Your username and key are in the `kaggle.json` file you get from **Kaggle → Settings → API → Create New Token**.
 - A GitHub account and a [Personal Access Token](https://github.com/settings/tokens) with write access to this repo, so you can push commits from Colab.
+- A [Weights & Biases](https://wandb.ai/) account and API key, used to log the experiment runs.
 - A GPU runtime is recommended (**Runtime → Change runtime type → GPU**)
 
 ### Setup
@@ -84,6 +85,7 @@ The project can be run in **Google Colab**, so nothing needs to be installed loc
    | `GITHUB_TOKEN` | Your GitHub Personal Access Token | Authenticating the `origin` remote so you can push |
    | `KAGGLE_USERNAME` | Your Kaggle username (`username` in `kaggle.json`) | Downloading the dataset |
    | `KAGGLE_KEY` | Your Kaggle API key (`key` in `kaggle.json`) | Downloading the dataset |
+   | `WANDB_API_KEY` | Your Weights & Biases API key (from [wandb.ai/authorize](https://wandb.ai/authorize)) | Logging runs to W&B (`--wandb`) |
 
 4. **Run the "Set up GitHub repository" cell.** It clones the repo into `/content/tcu-cosc-50523-final-project-geoguessrbot` (or runs `git pull` if it's already there) and sets up your git identity and credentials.
    > **Working on a branch other than `main`?** Check it out manually (`!git checkout <branch>`) before running the next cell.
@@ -97,6 +99,8 @@ The project can be run in **Google Colab**, so nothing needs to be installed loc
    Add `--zip <path on Drive>` to also save a zip you can restore from in later sessions.
 
 ## Reproducing the Experiments
+
+> **Running in Colab?** The commands below are already set up as cells in [`notebooks/init.ipynb`](notebooks/init.ipynb), in the order we ran them, so you can run the notebook top to bottom instead of typing them. This section lists them for running locally or changing a run.
 
 Every experiment goes through [`scripts/run_pipeline.py`](scripts/run_pipeline.py), which builds the splits and runs the model chosen with `--model` (`baseline`, `resnet18`, `efficientnet_b0`, `mobilenet_v3_large` or `expr1_gwtnet`). Run `python scripts/run_pipeline.py --help` for every option. In Colab, put `!` before each command.
 
